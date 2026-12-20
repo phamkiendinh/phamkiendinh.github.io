@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, kind, summary, hue, stack, languages, cover, gallery, status, draft } = project.data;
+const screens = (cover ? 1 : 0) + gallery.length;
+const shownTags = stack.slice(0, 6);
+const moreTags = stack.length - shownTags.length;
+---
+
+<article class="project reveal" style={`--hue: ${hue}`} data-languages={languages.join('|')}>
+  <div class="project-band">
+    <span class="kind">{kind}</span>
+    {draft && <span class="badge">Draft</span>}
+    {status === 'in-progress' && <span class="badge">In progress</span>}
+    <h3><a href={`/projects/${project.id}/`}>{title}</a></h3>
+  </div>
+  <div class="project-body">
+    <p class="summary">{summary}</p>
+    <ul class="tags" aria-label="Built with">
+      {shownTags.map((tag) => <li>{tag}</li>)}
+      {moreTags > 0 && <li>+{moreTags} more</li>}
+    </ul>
+    <div class="project-foot">
+      <span class="read-more" aria-hidden="true">Read the case study →</span>
+      {screens > 0 && <span class="screens">{screens} screenshots</span>}
+    </div>
+  </div>
+</article>

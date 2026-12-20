@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getProjects, type Project } from '../../lib/projects';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      prev: projects[i - 1] ?? null,
+      next: projects[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev: Project | null;
+  next: Project | null;
+}
+
+const { project, prev, next } = Astro.props;
+const { title, kind, summary, hue, stack, highlights, cover, gallery, status, draft } = project.data;
+const { Content } = await render(project);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: title,
+  description: summary,
+  genre: kind,
+  keywords: stack.join(', '),
+  url: new URL(`/projects/${project.id}/`, site.url).href,
+  author: { '@type': 'Person', name: site.name, url: site.url },
+};
+---
+
+<Base title={title} description={summary} jsonLd={jsonLd}>
+  <header class="case-hero" style={`--hue: ${hue}`}>
+    <div class="wrap">
+      <a class="back" href="/#projects">← All projects</a>
+      <span class="kind">
+        {kind}
+        {draft && <span class="badge">Draft, not published</span>}
+        {status === 'in-progress' && <span class="badge">In progress</span>}
+      </span>
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+      <ul class="tags" aria-label="Built with">
+        {stack.map((tag) => <li>{tag}</li>)}
+      </ul>
+      <p class="note">The source code is in a private repository.</p>
+    </div>
+  </header>
+
+  {
+    cover && (
+      <div class="wrap case-cover">
+        <Image src={cover.src} alt={cover.alt} widths={[720, 1080, 1600]} sizes="(max-width: 1080px) 100vw, 1080px" loading="eager" />
+      </div>
+    )
+  }
+
+  <section class="wrap section" aria-labelledby="highlights-title">
+    <h2 id="highlights-title" class="visually-hidden">Highlights</h2>
+    <ul class="highlights">
+      {highlights.map((h) => <li class="reveal"><strong>{h.title}</strong><span>{h.text}</span></li>)}
+    </ul>
+  </section>
+
+  <div class="wrap">
+    <article class="prose">
+      <Content />
+    </article>
+  </div>
+
+  {
+    gallery.length > 0 && (
+      <section class="wrap section" aria-labelledby="gallery-title">
+        <h2 id="gallery-title" class="gallery-title">Screens</h2>
+        <div class="gallery">
+          {gallery.map((g) => (
+            <figure class="reveal">
+              <Image src={g.src} alt={g.alt} widths={[480, 960]} sizes="(max-width: 900px) 100vw, 520px" />
+              {g.caption && <figcaption>{g.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <nav class="wrap section pager" aria-label="More projects">
+    {prev && (
+      <a href={`/projects/${prev.id}/`} class="prev">
+        <span>← Previous</span>
+        <strong>{prev.data.title}</strong>
+      </a>
+    )}
+    {next && (
+      <a href={`/projects/${next.id}/`} class="next">
+        <span>Next →</span>
+        <strong>{next.data.title}</strong>
+      </a>
+    )}
+  </nav>
+</Base>

@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import GitHubIcon from '../components/GitHubIcon.astro';
+import { getProjects, languagesOf } from '../lib/projects';
+import { site } from '../site';
+
+const projects = await getProjects();
+const languages = languagesOf(projects);
+
+const skills = [
+  { title: 'Languages', text: 'Java, Python, JavaScript, TypeScript, Go, SQL, HTML, CSS' },
+  { title: 'Backend', text: 'Spring Boot, Django, Django Channels, FastAPI, Express, Next.js route handlers, REST APIs, WebSockets' },
+  { title: 'Frontend', text: 'React, Next.js, Vite, Thymeleaf, Chart.js, xterm.js, hand-built SVG charts, responsive layouts and themes' },
+  { title: 'Data', text: 'MySQL, PostgreSQL, SQLite, Redis, Elasticsearch, MinIO' },
+  { title: 'AI & LLMs', text: 'Claude and Gemini APIs, MCP servers, Hugging Face classifiers, prompt-injection defence, token and cost tracking' },
+  { title: 'Infrastructure', text: 'Docker and Docker Compose, GitLab CI/CD, Celery background jobs, Nginx, SSH, one-click launchers in Go and C#' },
+  { title: 'Security & payments', text: 'Sessions and JWT, two-factor sign-in, scrypt and bcrypt, CSRF and CSP, SSRF defence, encrypted vaults, rate limiting, audit logs, Stripe, PayPal' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  jobTitle: site.role,
+  homeLocation: { '@type': 'Country', name: site.location },
+  sameAs: [site.github],
+  knowsAbout: ['Java', 'Spring Boot', 'Python', 'Django', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Go', 'MySQL', 'Docker', 'LLM applications'],
+};
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="hero wrap" id="top">
+    <p class="eyebrow">{site.role} · {site.location}</p>
+    <h1>Hi, I’m <span class="name">{site.name}</span>.</h1>
+    <p class="lead">
+      I build complete applications, from the database and the API to the screens people use:
+      online stores and their admin panels, personal-finance tools, AI tools for media and code review,
+      developer consoles, scrapers and games. I enjoy learning something new every day.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#projects">See my projects</a>
+      <a class="btn" href={site.github} rel="me noopener" target="_blank">
+        <GitHubIcon />
+        GitHub
+      </a>
+    </div>
+    <dl class="stats">
+      <div><dt>projects</dt><dd>{projects.length}</dd></div>
+      <div><dt>languages</dt><dd>{languages.length}</dd></div>
+    </dl>
+    <ul class="pill-list" aria-label="Main technologies">
+      <li>Java · Spring Boot</li>
+      <li>Python · Django · FastAPI</li>
+      <li>JavaScript · TypeScript · React · Next.js</li>
+      <li>Go</li>
+      <li>MySQL · SQLite · Redis · Docker</li>
+      <li>Claude · Gemini · MCP</li>
+    </ul>
+  </section>
+
+  <section id="projects" class="wrap section">
+    <div class="section-head">
+      <h2>Projects</h2>
+      <p>Applications I designed and built end to end. The source code is in private repositories, so each project has a case study instead.</p>
+    </div>
+
+    <div class="filter" role="group" aria-label="Filter projects by language">
+      <button type="button" data-lang="" aria-pressed="true">All</button>
+      {languages.map((lang) => <button type="button" data-lang={lang} aria-pressed="false">{lang}</button>)}
+      <span class="filter-count" aria-live="polite"></span>
+    </div>
+
+    <div class="projects">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section id="skills" class="wrap section">
+    <div class="section-head">
+      <h2>Skills</h2>
+      <p>What I used to build the projects above.</p>
+    </div>
+    <div class="skills">
+      {skills.map((s) => (
+        <div class="skill reveal">
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="contact" class="wrap section contact">
+    <h2>Let’s talk</h2>
+    <p>Want to know more about a project or work together? Find me on GitHub.</p>
+    <div class="actions">
+      <a class="btn primary" href={site.github} rel="me noopener" target="_blank">github.com/phamkiendinh</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Language filter. The choice is kept in the URL (?lang=Go), so a filtered view can be shared.
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter button')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.project')];
+  const count = document.querySelector<HTMLElement>('.filter-count');
+
+  function apply(lang: string, updateUrl: boolean) {
+    if (lang && !buttons.some((b) => b.dataset.lang === lang)) lang = '';
+    let shown = 0;
+    for (const card of cards) {
+      const match = !lang || (card.dataset.languages ?? '').split('|').includes(lang);
+      card.hidden = !match;
+      if (match) {
+        shown++;
+        card.classList.add('is-visible');
+      }
+    }
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    if (count) count.textContent = lang ? `${shown} of ${cards.length} projects` : `${cards.length} projects`;
+    if (updateUrl) {
+      const url = new URL(location.href);
+      if (lang) url.searchParams.set('lang', lang);
+      else url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+  }
+
+  for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.lang ?? '', true));
+  apply(new URLSearchParams(location.search).get('lang') ?? '', false);
+</script>
