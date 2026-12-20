@@ -8,14 +8,14 @@ with a little JavaScript for the theme switch, the language filter and fade-in o
 
 ## Work on it
 
-Needs Node.js 20.3 or newer.
+Needs Node.js 22.23.4 or newer (Astro 7's minimum).
 
 ```sh
 npm install
 npm run dev        # http://localhost:4321, reloads as you edit; shows draft projects too
 npm run build      # static site in dist/
 npm run preview    # serve dist/ to check the real build
-npm run check      # type-check (needs Node 20.19+ or 22; CI runs it on every push)
+npm run check      # type-check; CI runs it on every push
 ```
 
 Pushing to `main` builds and deploys the site with GitHub Actions
