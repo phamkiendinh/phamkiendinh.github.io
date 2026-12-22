@@ -10,7 +10,7 @@ highlights:
   - title: Checkout that holds up
     text: Guest carts merge into the account at sign-in, coupons follow the admin's rules, and an order and its stock change are saved in one transaction.
   - title: Payments
-    text: Stripe Checkout, PayPal and bank transfer. Online payments are confirmed with the gateway on the server before an order is marked paid.
+    text: Stripe Checkout, PayPal and bank transfer. Online payments are confirmed with the gateway on the server, or by its signed webhook, before an order is marked paid.
   - title: Admin panel
     text: Products, orders, coupons, review moderation and blog posts, with two-factor sign-in, a live dashboard, an audit log and Excel export.
   - title: Behind the scenes
@@ -46,7 +46,11 @@ Two apps writing to the same schema can easily break each other, so I set clear 
 Placing an order saves the order and decrements stock in **one database transaction**, so a failed
 step never leaves stock out of sync. Stripe and PayPal payments are **verified with the gateway on
 the server** before an order is marked paid. The redirect from the payment page alone is never
-trusted. Bank transfer is offered as an offline option.
+trusted. If the customer never comes back to the site, a **signed webhook** from Stripe or PayPal
+confirms the order instead. Bank transfer is offered as an offline option.
+
+Every form carries a CSRF token, and sign-in, registration, reviews and order lookup are rate limited
+per IP address.
 
 ## Shipping it
 
@@ -57,6 +61,4 @@ Docker and MySQL, creates missing config files and opens the store.
 
 ## Next steps
 
-- Payment webhooks, so an order is confirmed even if the customer never comes back to the site.
-- CSRF protection and rate limiting on the storefront.
 - Product variants, a wishlist, invoices, and tax and shipping calculation.

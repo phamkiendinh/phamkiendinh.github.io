@@ -10,7 +10,7 @@ highlights:
   - title: Plain files
     text: Every note is a Markdown file on disk, so your notes never depend on the app.
   - title: Version history
-    text: Autosave, and the last 50 versions of every note can be restored.
+    text: Autosave, and up to 50 earlier versions of every note can be restored.
   - title: Use it from your phone
     text: A LAN mode prints a private link, protected by a token, to open the notebook from a phone on the same Wi-Fi.
 draft: true

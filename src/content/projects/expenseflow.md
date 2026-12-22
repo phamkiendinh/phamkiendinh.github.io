@@ -36,6 +36,11 @@ several people can share, each with their own account.
   skipped.
 - **Investments and markets:** positions with current value, plus stock quotes, forex, metals and
   crypto prices with history. All of these come from public APIs that need no keys.
+- **Bank inbox:** paste a bank alert or import a statement (CSV or Excel). Likely duplicates are
+  flagged, and nothing is booked without approval.
+- **Savings goals:** a target with an optional date, how much to put aside each month, and whether the
+  current pace gets there.
+- **Year in review:** what was earned, spent and saved, compared with the year before.
 - **Memos and shopping reminders:** delivered in the app and by email.
 - **Admin area:** user management (suspend, impersonate, delete data), per-user feature access,
   an activity log, system health and one-click SQL or JSON backups.
@@ -61,5 +66,5 @@ copies never run at once.
 
 ## Next steps
 
-Self-service sign-up and password reset, enforcing per-user feature access in the API as well as
-the interface, and an automated test suite.
+Self-service sign-up and password reset, and enforcing per-user feature access in the API as well as
+the interface.
