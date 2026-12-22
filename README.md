@@ -64,7 +64,10 @@ The schema is in [src/content.config.ts](src/content.config.ts); the build fails
 message if a field is missing or wrong. Put screenshots in `src/assets/projects/<project>/`.
 Astro resizes them and converts them to modern formats at build time.
 
-LivingDate, Notebook and ZooKeepers are drafts. Set `draft: false` to publish one.
+Then run `npm run og` and commit `public/og/`: it makes the preview image shown when the case study is
+shared. Do the same after changing a project's title, kind, summary or hue.
+
+LivingDate, Notebook and ZooKeepers are drafts. Set `draft: false` and run `npm run og` to publish one.
 
 ## Other files
 
@@ -76,4 +79,4 @@ LivingDate, Notebook and ZooKeepers are drafts. Set `draft: false` to publish on
 | `src/layouts/Base.astro` | `<head>` (SEO, Open Graph, JSON-LD), header, footer, theme script |
 | `src/styles/global.css` | All styles. Colours use `light-dark()`, so one value covers both themes |
 | `src/site.ts` | Name, role, links and the default description |
-| `public/og.png` | Preview image for links shared on social media. Rebuild it with `npm run og` |
+| `public/og.png`, `public/og/` | Preview images for links shared on social media: the site's and one per case study. Rebuild them with `npm run og` |

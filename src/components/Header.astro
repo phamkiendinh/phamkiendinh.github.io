@@ -5,7 +5,7 @@ const link = (hash: string) => (isHome ? hash : `/${hash}`);
 
 <header class="nav">
   <div class="wrap nav-inner">
-    <a class="logo" href={isHome ? '#top' : '/'} aria-label="Dinh Pham, home">DP</a>
+    <a class="logo" href={isHome ? '#top' : '/'} aria-label="DP: Dinh Pham, home">DP</a>
     <nav class="nav-links" aria-label="Sections">
       <a href={link('#projects')}>Projects</a>
       <a href={link('#skills')}>Skills</a>
@@ -32,7 +32,17 @@ const link = (hash: string) => (isHome ? hash : `/${hash}`);
     return t === 'light' || t === 'dark' ? t : 'system';
   }
 
+  // The browser's own toolbar colour. The two tags follow the system; a chosen theme overrides both.
+  const themeColors = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((meta) => ({
+    meta,
+    own: meta.content,
+    scheme: meta.media.includes('dark') ? 'dark' : 'light',
+  }));
+
   function show(mode: Mode) {
+    for (const t of themeColors) {
+      t.meta.content = mode === 'system' ? t.own : (themeColors.find((c) => c.scheme === mode)?.own ?? t.own);
+    }
     if (!button) return;
     const next = order[(order.indexOf(mode) + 1) % order.length];
     button.dataset.mode = mode;

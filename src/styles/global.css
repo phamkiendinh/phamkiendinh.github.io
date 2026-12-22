@@ -1,4 +1,14 @@
 /*
+ * Shown until Be Vietnam Pro has loaded: a system font stretched to the same width and height, so the
+ * text doesn't move when the real font replaces it. 800 is a little narrower than the average text needs,
+ * so that the home page headline fits on one line on a phone, as it does in the real font.
+ */
+@font-face { font-family: 'BVP Fallback'; font-weight: 400; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 110.2%; ascent-override: 90.7%; descent-override: 24.5%; line-gap-override: 0%; unicode-range: U+0-24F, U+1E00-1EFF, U+2010-2026; }
+@font-face { font-family: 'BVP Fallback'; font-weight: 600; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 105.2%; ascent-override: 95.1%; descent-override: 25.7%; line-gap-override: 0%; unicode-range: U+0-24F, U+1E00-1EFF, U+2010-2026; }
+@font-face { font-family: 'BVP Fallback'; font-weight: 700; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 106.6%; ascent-override: 93.8%; descent-override: 25.3%; line-gap-override: 0%; unicode-range: U+0-24F, U+1E00-1EFF, U+2010-2026; }
+@font-face { font-family: 'BVP Fallback'; font-weight: 800; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 104%; ascent-override: 96.2%; descent-override: 26%; line-gap-override: 0%; unicode-range: U+0-24F, U+1E00-1EFF, U+2010-2026; }
+
+/*
  * Theme: follows the system by default. The theme button sets data-theme="light" or "dark" on <html>,
  * which pins color-scheme, and every colour below picks its side with light-dark().
  */
@@ -16,7 +26,7 @@
   --shadow-far: light-dark(rgba(79, 70, 229, .08), rgba(0, 0, 0, .35));
   --shadow: 0 1px 2px var(--shadow-near), 0 8px 28px var(--shadow-far);
   --radius: 18px;
-  --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Be Vietnam Pro', 'BVP Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -25,6 +35,10 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Cross-fade between pages, where the browser supports it */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+/* These two do nothing without JavaScript */
+html:not(.js) :is(.filter, .theme-toggle) { display: none; }
 body {
   margin: 0;
   font: 400 17px/1.65 var(--font);
@@ -157,7 +171,6 @@ img { max-width: 100%; height: auto; }
   font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
   padding: .15rem .55rem; border-radius: 6px; border: 1px solid currentColor;
 }
-.badge.draft { color: #b45309; }
 .project-band .badge { color: #fff; margin-left: .5rem; vertical-align: middle; }
 
 /* Skills */
@@ -193,6 +206,10 @@ img { max-width: 100%; height: auto; }
 .case-cover img, .gallery img {
   display: block; width: 100%; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow);
 }
+.shot { display: block; position: relative; border-radius: var(--radius); cursor: zoom-in; }
+.shot:focus-visible { border-radius: var(--radius); }
+.shot img { transition: border-color .15s; }
+.shot:hover img { border-color: var(--accent); }
 
 .highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
 .highlights li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; }

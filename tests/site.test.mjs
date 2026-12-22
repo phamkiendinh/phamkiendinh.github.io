@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -167,5 +168,68 @@ test('built pages stay small', () => {
   const images = files.filter((f) => ['.png', '.jpg', '.jpeg', '.webp', '.avif'].includes(extname(f)));
   for (const img of images) {
     assert.ok(statSync(img).size < 1_500_000, `${img.slice(dist.length + 1)} is over 1.5 MB`);
+  }
+});
+
+const imageSize = async (path) => {
+  const { width, height } = await sharp(path).metadata();
+  return [width, height];
+};
+
+test('each case study has its own share image, and drafts have none', async () => {
+  for (const p of live) {
+    const image = html(join('projects', p.id, 'index.html')).match(/property="og:image" content="([^"]+)"/)[1];
+    assert.equal(image, `${SITE}/og/${p.id}.jpg`);
+    const file = join(dist, 'og', `${p.id}.jpg`);
+    assert.ok(existsSync(file), `no share image for ${p.id}: run \`npm run og\` and commit public/og/`);
+    assert.deepEqual(await imageSize(file), [1200, 630]);
+  }
+  const published = readdirSync(join(dist, 'og')).sort();
+  assert.deepEqual(published, live.map((p) => `${p.id}.jpg`).sort(), 'leftover images: run `npm run og`');
+  assert.match(html('index.html'), /property="og:image" content="[^"]+\/og\.png"/);
+  assert.deepEqual(await imageSize(join(dist, 'apple-touch-icon.png')), [180, 180]);
+});
+
+test('structured data and speculation rules are valid JSON', () => {
+  for (const page of pages) {
+    const h = readFileSync(page, 'utf8');
+    const rel = page.slice(dist.length + 1);
+    const rules = h.match(/<script type="speculationrules">(.*?)<\/script>/s);
+    assert.ok(JSON.parse(rules[1]).prerender.length > 0, `${rel}: speculation rules`);
+    for (const [, json] of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) JSON.parse(json);
+  }
+  for (const p of live) {
+    const json = html(join('projects', p.id, 'index.html')).match(/ld\+json">(.*?)<\/script>/s)[1];
+    const crumbs = JSON.parse(json)['@graph'].find((x) => x['@type'] === 'BreadcrumbList').itemListElement;
+    assert.equal(crumbs.at(-1).item, `${SITE}/projects/${p.id}/`);
+  }
+});
+
+test('nothing is written after </html>', () => {
+  for (const page of pages) {
+    assert.match(readFileSync(page, 'utf8'), /<\/html>\s*$/, page.slice(dist.length + 1));
+  }
+});
+
+test('the first paint waits for no other file, and has a fallback for every font weight', () => {
+  for (const page of pages) {
+    const h = readFileSync(page, 'utf8');
+    const rel = page.slice(dist.length + 1);
+    assert.doesNotMatch(h, /<link[^>]+rel="stylesheet"/, `${rel}: styles should be inline`);
+    assert.doesNotMatch(h, /<script[^>]+src=/, `${rel}: scripts should be inline`);
+    const weights = (family) => new Set([...h.matchAll(/@font-face\s*\{([^}]*)\}/g)]
+      .filter(([, face]) => face.includes(family))
+      .map(([, face]) => face.match(/font-weight:\s*(\w+)/)[1]));
+    assert.ok(weights('Be Vietnam Pro').size > 0, `${rel}: no web font`);
+    assert.deepEqual([...weights('BVP Fallback')].sort(), [...weights('Be Vietnam Pro')].sort(), rel);
+  }
+});
+
+test('every screenshot links to its full size', () => {
+  for (const p of live) {
+    const h = html(join('projects', p.id, 'index.html'));
+    const images = [...h.matchAll(/<img\b/g)].length;
+    const links = [...h.matchAll(/<a class="shot" href="(\/_astro\/[^"]+)"/g)];
+    assert.equal(links.length, images, `${p.id}: ${images} screenshots, ${links.length} links`);
   }
 });

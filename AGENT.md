@@ -12,7 +12,7 @@ case-study page per project. The output is plain HTML with a little JavaScript f
 theme switch, the language filter and fade-in on scroll.
 
 Pushing to `main` deploys through `.github/workflows/deploy.yml`, which runs `npm ci`,
-`npm run check` and `npm run build`. **Everything here is public.**
+`npm run check`, `npm run build` and the tests. **Everything here is public.**
 
 ## Commands
 
@@ -27,8 +27,8 @@ npm run build      # static site in dist/; drafts are left out
 npm run preview    # serve dist/
 npm run check      # astro check (types and content schema); CI fails on errors
 npm test           # astro build, then tests/site.test.mjs on dist/: every live project has a page, drafts never leak,
-                   # internal links and images resolve, alt text, SEO tags, sitemap, nothing private published
-npm run og         # regenerate public/og.png (scripts/make-og.mjs)
+                   # internal links and images resolve, alt text, SEO tags, share images, sitemap, nothing private published
+npm run og         # regenerate the share images (public/og.png, public/og/<project>.jpg) and apple-touch-icon.png
 ```
 
 `start preview` builds first when anything in `src`, `public`, `scripts` or the config files
@@ -50,7 +50,7 @@ as they do in CI.
 | `src/site.ts` | Name, role, links, default description |
 | `src/styles/global.css` | All styles. Colours use `light-dark()` so one value serves both themes |
 | `src/assets/projects/<project>/` | Screenshots; Astro resizes and converts them at build time |
-| `public/` | Copied to the site as is: `favicon.svg`, `og.png`, `robots.txt` |
+| `public/` | Copied to the site as is: `favicon.svg`, `robots.txt`, and the images `npm run og` makes: `og.png`, `og/<project>.jpg`, `apple-touch-icon.png` |
 | `launcher/` | `start.cs` and `bio.ico` for `start.exe` (not in `public/`, so never deployed) |
 
 ## Rules
@@ -64,6 +64,13 @@ as they do in CI.
   default or `.optional()`, so existing project files keep building.
 - **Images go through Astro.** Put screenshots in `src/assets/projects/<project>/` and
   reference them from front matter with relative paths, not from `public/`.
+- **Share images are committed, not built.** After adding or publishing a project, or changing its title, kind,
+  summary or hue, run `npm run og` and commit `public/og/`. The tests catch a missing or leftover image, but not
+  one with old text on it.
+- **Page scripts go inside `<Base>`.** After it, Astro writes them behind `</html>`.
+- **Fonts.** `BVP Fallback` in `global.css` is a system font sized like Be Vietnam Pro, so text doesn't jump when
+  the web font arrives. A new font weight in `Base.astro` needs one there too. Don't preload the fonts: measured
+  on slow 4G, it delays the first paint.
 - **Keep it static.** No server code, no client framework. Small inline scripts only, as
   today.
 - **Accessibility.** Every image needs real `alt` text. Keep colour contrast working in both
@@ -85,7 +92,7 @@ A change is not done until its tests have run and passed. Run them after every c
 however small:
 
 ```bash
-npm run check && npm test    # type check, then astro build + 12 tests on dist/
+npm run check && npm test    # type check, then astro build + 17 tests on dist/
 ```
 
 - **CI runs the same tests.** `.github/workflows/test.yml` runs them on every push and pull request. A new test command goes there too.

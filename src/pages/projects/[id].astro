@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { bandStyle, getProjects, type Project } from '../../lib/projects';
@@ -27,19 +27,47 @@ const { project, prev, next } = Astro.props;
 const { title, kind, summary, hue, stack, highlights, cover, gallery, status, draft } = project.data;
 const { Content } = await render(project);
 
+// Screenshots are shown scaled down; each one links to its full size.
+const fullSize = async (src: ImageMetadata) => (await getImage({ src })).src;
+const coverFull = cover && (await fullSize(cover.src));
+const screens = await Promise.all(gallery.map(async (g) => ({ ...g, full: await fullSize(g.src) })));
+
+// Made by `npm run og` for published projects only.
+const image = draft ? undefined : `/og/${project.id}.jpg`;
+const pageUrl = new URL(`/projects/${project.id}/`, site.url).href;
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'CreativeWork',
-  name: title,
-  description: summary,
-  genre: kind,
-  keywords: stack.join(', '),
-  url: new URL(`/projects/${project.id}/`, site.url).href,
-  author: { '@type': 'Person', name: site.name, url: site.url },
+  '@graph': [
+    {
+      '@type': 'CreativeWork',
+      name: title,
+      description: summary,
+      genre: kind,
+      keywords: stack.join(', '),
+      url: pageUrl,
+      ...(image && { image: new URL(image, site.url).href }),
+      author: { '@type': 'Person', name: site.name, url: site.url },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: site.name, item: `${site.url}/` },
+        { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+      ],
+    },
+  ],
 };
 ---
 
-<Base title={title} description={summary} jsonLd={jsonLd}>
+<Base
+  title={title}
+  description={summary}
+  image={image}
+  imageAlt={image && `${title}: ${kind}`}
+  ogType="article"
+  jsonLd={jsonLd}
+>
   <header class="case-hero" style={bandStyle(hue)}>
     <div class="wrap">
       <a class="back" href="/#projects">← All projects</a>
@@ -60,7 +88,10 @@ const jsonLd = {
   {
     cover && (
       <div class="wrap case-cover">
-        <Image src={cover.src} alt={cover.alt} widths={[720, 1080, 1600]} sizes="(max-width: 1080px) 100vw, 1080px" loading="eager" />
+        <a class="shot" href={coverFull}>
+          <Image src={cover.src} alt={cover.alt} widths={[720, 1080, 1600]} sizes="(max-width: 1080px) 100vw, 1080px" loading="eager" fetchpriority="high" />
+          <span class="visually-hidden">(open full size)</span>
+        </a>
       </div>
     )
   }
@@ -83,9 +114,12 @@ const jsonLd = {
       <section class="wrap section" aria-labelledby="gallery-title">
         <h2 id="gallery-title" class="gallery-title">Screens</h2>
         <div class="gallery">
-          {gallery.map((g) => (
+          {screens.map((g) => (
             <figure class="reveal">
-              <Image src={g.src} alt={g.alt} widths={[480, 960]} sizes="(max-width: 900px) 100vw, 520px" />
+              <a class="shot" href={g.full}>
+                <Image src={g.src} alt={g.alt} widths={[480, 960]} sizes="(max-width: 900px) 100vw, 520px" />
+                <span class="visually-hidden">(open full size)</span>
+              </a>
               {g.caption && <figcaption>{g.caption}</figcaption>}
             </figure>
           ))}

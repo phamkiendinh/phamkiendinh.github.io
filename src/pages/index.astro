@@ -99,35 +99,35 @@ const jsonLd = {
       <a class="btn primary" href={site.github} rel="me noopener" target="_blank">github.com/phamkiendinh</a>
     </div>
   </section>
-</Base>
 
-<script>
-  // Language filter. The choice is kept in the URL (?lang=Go), so a filtered view can be shared.
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter button')];
-  const cards = [...document.querySelectorAll<HTMLElement>('.project')];
-  const count = document.querySelector<HTMLElement>('.filter-count');
+  <script>
+    // Language filter. The choice is kept in the URL (?lang=Go), so a filtered view can be shared.
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter button')];
+    const cards = [...document.querySelectorAll<HTMLElement>('.project')];
+    const count = document.querySelector<HTMLElement>('.filter-count');
 
-  function apply(lang: string, updateUrl: boolean) {
-    if (lang && !buttons.some((b) => b.dataset.lang === lang)) lang = '';
-    let shown = 0;
-    for (const card of cards) {
-      const match = !lang || (card.dataset.languages ?? '').split('|').includes(lang);
-      card.hidden = !match;
-      if (match) {
-        shown++;
-        card.classList.add('is-visible');
+    function apply(lang: string, updateUrl: boolean) {
+      if (lang && !buttons.some((b) => b.dataset.lang === lang)) lang = '';
+      let shown = 0;
+      for (const card of cards) {
+        const match = !lang || (card.dataset.languages ?? '').split('|').includes(lang);
+        card.hidden = !match;
+        if (match) {
+          shown++;
+          card.classList.add('is-visible');
+        }
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+      if (count) count.textContent = lang ? `${shown} of ${cards.length} projects` : `${cards.length} projects`;
+      if (updateUrl) {
+        const url = new URL(location.href);
+        if (lang) url.searchParams.set('lang', lang);
+        else url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
       }
     }
-    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-    if (count) count.textContent = lang ? `${shown} of ${cards.length} projects` : `${cards.length} projects`;
-    if (updateUrl) {
-      const url = new URL(location.href);
-      if (lang) url.searchParams.set('lang', lang);
-      else url.searchParams.delete('lang');
-      history.replaceState(null, '', url);
-    }
-  }
 
-  for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.lang ?? '', true));
-  apply(new URLSearchParams(location.search).get('lang') ?? '', false);
-</script>
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.lang ?? '', true));
+    apply(new URLSearchParams(location.search).get('lang') ?? '', false);
+  </script>
+</Base>
