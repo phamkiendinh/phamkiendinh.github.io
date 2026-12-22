@@ -18,6 +18,10 @@ npm run preview    # serve dist/ to check the real build
 npm run check      # type-check; CI runs it on every push
 ```
 
+Or let a launcher do the install and open the browser: `./start.sh` (bash), or `start.exe` on
+Windows. Both take `dev` (the default), `preview` (build if anything changed, then serve
+`dist/`) or `build`, plus `--no-browser` and `--port <n>`.
+
 Pushing to `main` builds and deploys the site with GitHub Actions
 ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). In the repository settings,
 **Pages → Build and deployment → Source** must be set to **GitHub Actions**.
