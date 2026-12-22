@@ -137,6 +137,28 @@ test('the theme is applied before first paint and the 404 page exists', () => {
   assert.ok(existsSync(join(dist, '.nojekyll')) || existsSync(join(root, 'public', '.nojekyll')));
 });
 
+test('white text is readable on every project colour', () => {
+  const contrast = (h, s, l) => {
+    const a = s * Math.min(l, 1 - l);
+    const [r, g, b] = [0, 8, 4].map((n) => {
+      const k = (n + ((h + 360) % 360) / 30) % 12;
+      const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+  };
+  for (const p of live) {
+    const style = html(join('projects', p.id, 'index.html')).match(/case-hero"[^>]* style="([^"]+)"/)[1];
+    const hue = Number(style.match(/--hue:\s*([\d.]+)/)[1]);
+    const cap = Number(style.match(/--band-l:\s*([\d.]+)%/)?.[1] ?? 100) / 100;
+    // The light theme's band, from global.css. 6.5 leaves room for the slightly see-through text and tags on it.
+    for (const [h, s, l] of [[hue, 0.7, 0.42], [hue - 22, 0.58, 0.38]]) {
+      const c = contrast(h, s, Math.min(l, cap));
+      assert.ok(c >= 6.4, `${p.id}: contrast ${c.toFixed(1)}`);
+    }
+  }
+});
+
 test('built pages stay small', () => {
   for (const page of pages) {
     const size = statSync(page).size;

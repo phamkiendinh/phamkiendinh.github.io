@@ -67,7 +67,10 @@ as they do in CI.
 - **Keep it static.** No server code, no client framework. Small inline scripts only, as
   today.
 - **Accessibility.** Every image needs real `alt` text. Keep colour contrast working in both
-  themes.
+  themes. A project's colour goes through `bandStyle()` in `src/lib/projects.ts`, which darkens bright hues
+  until white text is readable on them; don't set `--hue` by hand.
+- **Versions named in a case study** (Next.js 16, Spring Boot 4…) go out of date when that project is upgraded;
+  check them against its `package.json`, `pom.xml` or `requirements.txt` when editing.
 - Writing on the site uses the owner's name as **Dinh Pham**.
 
 ## Docker
@@ -82,7 +85,7 @@ A change is not done until its tests have run and passed. Run them after every c
 however small:
 
 ```bash
-npm run check && npm test    # type check, then astro build + 11 tests on dist/
+npm run check && npm test    # type check, then astro build + 12 tests on dist/
 ```
 
 - **CI runs the same tests.** `.github/workflows/test.yml` runs them on every push and pull request. A new test command goes there too.

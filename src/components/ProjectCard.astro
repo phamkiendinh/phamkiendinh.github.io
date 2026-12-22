@@ -1,8 +1,8 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { bandStyle, type Project } from '../lib/projects';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
+  project: Project;
 }
 
 const { project } = Astro.props;
@@ -12,7 +12,7 @@ const shownTags = stack.slice(0, 6);
 const moreTags = stack.length - shownTags.length;
 ---
 
-<article class="project reveal" style={`--hue: ${hue}`} data-languages={languages.join('|')}>
+<article class="project reveal" style={bandStyle(hue)} data-languages={languages.join('|')}>
   <div class="project-band">
     <span class="kind">{kind}</span>
     {draft && <span class="badge">Draft</span>}
@@ -27,7 +27,7 @@ const moreTags = stack.length - shownTags.length;
     </ul>
     <div class="project-foot">
       <span class="read-more" aria-hidden="true">Read the case study →</span>
-      {screens > 0 && <span class="screens">{screens} screenshots</span>}
+      {screens > 0 && <span class="screens">{screens} {screens === 1 ? 'screenshot' : 'screenshots'}</span>}
     </div>
   </div>
 </article>

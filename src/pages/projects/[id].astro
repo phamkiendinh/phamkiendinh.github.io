@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getProjects, type Project } from '../../lib/projects';
+import { bandStyle, getProjects, type Project } from '../../lib/projects';
 import { site } from '../../site';
 
 export async function getStaticPaths() {
@@ -40,7 +40,7 @@ const jsonLd = {
 ---
 
 <Base title={title} description={summary} jsonLd={jsonLd}>
-  <header class="case-hero" style={`--hue: ${hue}`}>
+  <header class="case-hero" style={bandStyle(hue)}>
     <div class="wrap">
       <a class="back" href="/#projects">← All projects</a>
       <span class="kind">

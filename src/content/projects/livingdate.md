@@ -5,7 +5,7 @@ summary: Plan a date as a little game. Build a "quest" of playful steps, send it
 hue: 300
 order: 10
 languages: [JavaScript]
-stack: [React 18, Vite, lz-string, localStorage]
+stack: [React 19, Vite, lz-string, localStorage]
 highlights:
   - title: The data lives in the link
     text: The whole quest is compressed into the URL fragment, and the answers come back the same way. There is no backend at all.

@@ -5,7 +5,7 @@ summary: A self-hosted, multi-user app for tracking expenses, income and investm
 hue: 145
 order: 2
 languages: [JavaScript]
-stack: [Next.js 14, React 18, MySQL 8, iron-session, Chart.js, Nodemailer, Docker]
+stack: [Next.js 16, React 19, MySQL 8, iron-session, Chart.js, Nodemailer, Docker]
 highlights:
   - title: Multi-currency
     text: Amounts in other currencies are converted to the account currency, and the original amount is kept.
@@ -21,7 +21,7 @@ highlights:
 
 I wanted one place for all of my money: everyday spending, income and investments, in more than
 one currency, with budgets that warn me before I overspend. I also wanted it self-hosted, so the
-data stays on my own machine. ExpenseFlow is a Next.js 14 app (App Router, React 18) on MySQL 8 that
+data stays on my own machine. ExpenseFlow is a Next.js 16 app (App Router, React 19) on MySQL 8 that
 several people can share, each with their own account.
 
 ## What it does

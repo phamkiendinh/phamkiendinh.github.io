@@ -5,7 +5,7 @@ summary: An online store and its back office, as two apps that share one MySQL d
 hue: 172
 order: 1
 languages: [Java, Python]
-stack: [Java 17, Spring Boot 3, Thymeleaf, JPA, Django 5, Channels, Celery, MySQL, Redis, Elasticsearch, MinIO, Stripe, PayPal, Docker, GitLab CI/CD, Nginx]
+stack: [Java 17, Spring Boot 4, Thymeleaf, JPA, Django 5, Channels, Celery, MySQL, Redis, Elasticsearch, MinIO, Stripe, PayPal, Docker, GitLab CI/CD, Nginx]
 highlights:
   - title: Checkout that holds up
     text: Guest carts merge into the account at sign-in, coupons follow the admin's rules, and an order and its stock change are saved in one transaction.
@@ -23,7 +23,7 @@ A real shop needs two very different applications: a fast, simple storefront for
 back office where the shop team manages everything else. I built them as two separate apps in two
 languages, each using the framework that fits its job best, on top of one shared MySQL database.
 
-- **The storefront** (Java 17, Spring Boot 3, Thymeleaf, JPA) covers the catalog with search,
+- **The storefront** (Java 17, Spring Boot 4, Thymeleaf, JPA) covers the catalog with search,
   filters and sorting, product pages with reviews, the cart, checkout, payments, customer accounts,
   an address book, order history and a blog.
 - **The admin panel** (Django 5) covers products, orders, coupons, review moderation and blog posts.
