@@ -85,6 +85,7 @@ however small:
 npm run check && npm test    # type check, then astro build + 11 tests on dist/
 ```
 
+- **CI runs the same tests.** `.github/workflows/test.yml` runs them on every push and pull request. A new test command goes there too.
 - **Scratch data only.** The tests read only the built `dist/`.
 - **Report the result.** Name the commands you ran and the pass/fail counts, or paste the
   failure. Never write "should pass" for something you did not run.
