@@ -1,0 +1,10 @@
+# docker compose up -d --build   ->  http://localhost:4321
+name: github-bio
+
+services:
+  web:
+    build: .
+    image: github-bio
+    restart: unless-stopped
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-4321}:8080"

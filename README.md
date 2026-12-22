@@ -26,6 +26,8 @@ Pushing to `main` builds and deploys the site with GitHub Actions
 ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). In the repository settings,
 **Pages → Build and deployment → Source** must be set to **GitHub Actions**.
 
+With Docker instead of Node: `docker compose up -d --build`, then open http://localhost:4321.
+
 ## Add or change a project
 
 Add a file to [src/content/projects/](src/content/projects/). The front matter drives the card and

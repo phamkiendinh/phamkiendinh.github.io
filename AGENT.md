@@ -70,6 +70,12 @@ as they do in CI.
   themes.
 - Writing on the site uses the owner's name as **Dinh Pham**.
 
+## Docker
+
+`docker compose up -d --build` must work from a fresh clone, with no other setup. When you add a file the app needs
+at run time, a dependency or a setting, update `Dockerfile`, `.dockerignore` and `docker-compose.yml` too, and
+start the image to check. Never bake secrets or user data into an image.
+
 ## Test validation (required)
 
 A change is not done until its tests have run and passed. Run them after every change,
