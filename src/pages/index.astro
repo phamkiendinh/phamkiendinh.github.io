@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import GitHubIcon from '../components/GitHubIcon.astro';
 import { getProjects, languagesOf } from '../lib/projects';
-import { site } from '../site';
+import { personId, site } from '../site';
 
 const projects = await getProjects();
 const languages = languagesOf(projects);
@@ -20,13 +20,45 @@ const skills = [
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  url: site.url,
-  jobTitle: site.role,
-  homeLocation: { '@type': 'Country', name: site.location },
-  sameAs: [site.github],
-  knowsAbout: ['Java', 'Spring Boot', 'Python', 'Django', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Go', 'MySQL', 'Docker', 'LLM applications'],
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: `${site.url}/`,
+      name: site.name,
+      alternateName: site.title,
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'ProfilePage',
+      url: `${site.url}/`,
+      name: site.title,
+      description: site.description,
+      isPartOf: { '@id': `${site.url}/#website` },
+      mainEntity: { '@id': personId },
+    },
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: site.name,
+      url: `${site.url}/`,
+      description: site.description,
+      jobTitle: site.role,
+      homeLocation: { '@type': 'Country', name: site.location },
+      sameAs: [site.github],
+      knowsAbout: ['Java', 'Spring Boot', 'Python', 'Django', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Go', 'MySQL', 'Docker', 'LLM applications'],
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Projects',
+      itemListElement: projects.map((project, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: project.data.title,
+        url: `${site.url}/projects/${project.id}/`,
+      })),
+    },
+  ],
 };
 ---
 

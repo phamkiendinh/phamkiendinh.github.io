@@ -3,7 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { bandStyle, getProjects, type Project } from '../../lib/projects';
-import { site } from '../../site';
+import { personId, site } from '../../site';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -47,7 +47,7 @@ const jsonLd = {
       keywords: stack.join(', '),
       url: pageUrl,
       ...(image && { image: new URL(image, site.url).href }),
-      author: { '@type': 'Person', name: site.name, url: site.url },
+      author: { '@type': 'Person', '@id': personId, name: site.name, url: `${site.url}/` },
     },
     {
       '@type': 'BreadcrumbList',
@@ -61,7 +61,7 @@ const jsonLd = {
 ---
 
 <Base
-  title={title}
+  title={`${title}: ${kind}`}
   description={summary}
   image={image}
   imageAlt={image && `${title}: ${kind}`}

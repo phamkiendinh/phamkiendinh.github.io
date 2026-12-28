@@ -17,6 +17,8 @@ interface Props {
   ogType?: 'website' | 'article';
   /** Extra structured data for this page (schema.org JSON-LD). */
   jsonLd?: Record<string, unknown>;
+  /** Keep the page out of search results. It gets no canonical URL either. */
+  noindex?: boolean;
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   imageAlt = `${site.name}, ${site.role}`,
   ogType = 'website',
   jsonLd,
+  noindex = false,
 } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -44,7 +47,17 @@ const speculationRules = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <meta name="robots" content="max-image-preview:large" />
+          <link rel="canonical" href={canonical} />
+          <meta property="og:url" content={canonical} />
+        </>
+      )
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -55,7 +68,7 @@ const speculationRules = {
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

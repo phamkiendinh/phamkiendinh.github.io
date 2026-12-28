@@ -73,10 +73,22 @@ test('every page has a title, description, canonical URL and social tags', () =>
     assert.match(h, /<html[^>]* lang="en"/, `${rel}: lang`);
     assert.match(h, /<title>[^<]{3,}<\/title>/, `${rel}: title`);
     assert.match(h, /<meta name="description" content="[^"]{20,}"/, `${rel}: description`);
-    if (rel === '404.html') continue;
+    if (rel === '404.html') {
+      assert.match(h, /<meta name="robots" content="noindex"/, 'the 404 page stays out of search results');
+      assert.doesNotMatch(h, /rel="canonical"|property="og:url"/, 'the 404 page has no address of its own');
+      continue;
+    }
+    assert.doesNotMatch(h, /noindex/, `${rel}: must be allowed in search results`);
     const url = `${SITE}/${rel.replace(/index\.html$/, '')}`;
     assert.ok(h.includes(`<link rel="canonical" href="${url}"`), `${rel}: canonical should be ${url}`);
     assert.match(h, /<meta property="og:image" content="https:\/\/[^"]+"/, `${rel}: og:image`);
+  }
+});
+
+test('no two pages share a title or a description', () => {
+  for (const re of [/<title>([^<]+)</, /<meta name="description" content="([^"]+)"/]) {
+    const values = pages.map((page) => readFileSync(page, 'utf8').match(re)[1]);
+    assert.deepEqual(values.filter((v, i) => values.indexOf(v) !== i), []);
   }
 });
 
@@ -84,6 +96,8 @@ test('each case study is titled after its project', () => {
   for (const p of live) {
     const h = html(join('projects', p.id, 'index.html'));
     assert.ok(h.includes(`<h1`) && h.includes(p.title), `${p.id}: no heading with "${p.title}"`);
+    const title = h.match(/<title>([^<]+)</)[1].replaceAll('&amp;', '&');
+    assert.ok(title.startsWith(`${p.title}: `), `${p.id}: the title should say what the project is, got "${title}"`);
   }
 });
 
@@ -203,6 +217,14 @@ test('structured data and speculation rules are valid JSON', () => {
     const crumbs = JSON.parse(json)['@graph'].find((x) => x['@type'] === 'BreadcrumbList').itemListElement;
     assert.equal(crumbs.at(-1).item, `${SITE}/projects/${p.id}/`);
   }
+  const home = JSON.parse(html('index.html').match(/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+  const part = (type) => home.find((x) => x['@type'] === type);
+  assert.equal(part('WebSite').url, `${SITE}/`);
+  assert.equal(part('ProfilePage').mainEntity['@id'], part('Person')['@id']);
+  assert.deepEqual(
+    part('ItemList').itemListElement.map((x) => x.url),
+    [...live].sort((a, b) => a.order - b.order).map((p) => `${SITE}/projects/${p.id}/`),
+  );
 });
 
 test('nothing is written after </html>', () => {
