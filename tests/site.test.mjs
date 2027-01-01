@@ -255,3 +255,10 @@ test('a page shown again with Back, or prerendered, takes the theme chosen since
   handlers.prerenderingchange();
   assert.deepEqual([root.dataset.theme, button.dataset.mode], [undefined, 'system']);
 });
+
+test('blocks that fade in on scroll are hidden on screens only, never in print', () => {
+  for (const page of pages) {
+    const before = readFileSync(page, 'utf8').split(/\.js \.reveal\s*\{/)[0];
+    assert.match(before.slice(before.lastIndexOf('@media')), /^@media screen and /, page.slice(dist.length + 1));
+  }
+});

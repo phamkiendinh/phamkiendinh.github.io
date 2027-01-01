@@ -92,7 +92,7 @@ A change is not done until its tests have run and passed. Run them after every c
 however small:
 
 ```bash
-npm run check && npm test    # type check, then astro build + 18 tests on dist/
+npm run check && npm test    # type check, then astro build + 19 tests on dist/
 ```
 
 - **CI runs the same tests.** `.github/workflows/test.yml` runs them on every push and pull request. A new test command goes there too.
