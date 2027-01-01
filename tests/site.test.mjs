@@ -262,3 +262,15 @@ test('blocks that fade in on scroll are hidden on screens only, never in print',
     assert.match(before.slice(before.lastIndexOf('@media')), /^@media screen and /, page.slice(dist.length + 1));
   }
 });
+
+test('on a phone, the first column of a table may wrap, so the next one stays in view', () => {
+  const css = readFileSync(join(root, 'src', 'styles', 'global.css'), 'utf8');
+  const phone = css.match(/@media \(max-width: 560px\) \{([\s\S]*?)\n\}/)[1];
+  assert.match(phone, /\.prose td:first-child \{ white-space: normal; \}/);
+  // A long name in code has no spaces, so it needs marks where it may break.
+  for (const page of pages) {
+    for (const [, name] of readFileSync(page, 'utf8').matchAll(/<tr>\s*<td[^>]*><code>(.*?)<\/code>/g)) {
+      for (const part of name.split('<wbr>')) assert.ok(part.length <= 12, `${page.slice(dist.length + 1)}: ${name}`);
+    }
+  }
+});

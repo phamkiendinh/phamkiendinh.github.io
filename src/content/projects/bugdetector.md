@@ -28,9 +28,9 @@ GitHub Enterprise.
 
 | Tool | What it does |
 |---|---|
-| `review_merge_request` | Fetches the diff, reviews it with Claude or Gemini, and returns a summary, findings with severity and `path:line`, and a verdict. It can post the review as a comment. |
-| `get_merge_request_diff` | Returns the diff with new-file line numbers, so the assistant you are already talking to can review it itself, with no model key needed. |
-| `post_merge_request_comment` | Posts a review you have edited. |
+| <code>review_<wbr>merge_<wbr>request</code> | Fetches the diff, reviews it with Claude or Gemini, and returns a summary, findings with severity and `path:line`, and a verdict. It can post the review as a comment. |
+| <code>get_<wbr>merge_<wbr>request_<wbr>diff</code> | Returns the diff with new-file line numbers, so the assistant you are already talking to can review it itself, with no model key needed. |
+| <code>post_<wbr>merge_<wbr>request_<wbr>comment</code> | Posts a review you have edited. |
 
 Reviews can be narrowed with a focus ("look at the migration") and with include or exclude globs
 such as `*.lock`.

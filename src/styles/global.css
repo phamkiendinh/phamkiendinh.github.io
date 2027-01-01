@@ -265,6 +265,8 @@ img { max-width: 100%; height: auto; }
   .name { white-space: normal; }
   .filter-count { width: 100%; margin-left: 0; }
   .pager { grid-template-columns: 1fr; }
+  /* On one line, the first column pushed the second one off the screen. */
+  .prose td:first-child { white-space: normal; }
   .pager .next { grid-column: 1; }
 }
 @media (max-width: 340px) {
