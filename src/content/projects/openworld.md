@@ -14,7 +14,7 @@ highlights:
   - title: Admin panel
     text: Products, orders, coupons, review moderation and blog posts, with two-factor sign-in, a live dashboard, an audit log and Excel export.
   - title: Behind the scenes
-    text: Elasticsearch product search, MinIO image storage, and Celery jobs that run scheduled tasks and refresh currency rates.
+    text: Elasticsearch product indexing, MinIO image storage, and Celery jobs that run scheduled tasks and refresh currency rates.
 ---
 
 ## The idea

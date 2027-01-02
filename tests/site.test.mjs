@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -231,5 +232,45 @@ test('every screenshot links to its full size', () => {
     const images = [...h.matchAll(/<img\b/g)].length;
     const links = [...h.matchAll(/<a class="shot" href="(\/_astro\/[^"]+)"/g)];
     assert.equal(links.length, images, `${p.id}: ${images} screenshots, ${links.length} links`);
+  }
+});
+
+test('a page shown again with Back, or prerendered, takes the theme chosen since then', () => {
+  const script = [...html('index.html').matchAll(/<script type="module">(.*?)<\/script>/gs)]
+    .map(([, code]) => code).find((code) => code.includes('.theme-toggle'));
+  const store = new Map();
+  const handlers = {};
+  const on = (name, fn) => { handlers[name] = fn; };
+  const root = { dataset: {} };
+  const button = { dataset: {}, setAttribute() {}, addEventListener() {} };
+  const document = { documentElement: root, querySelector: () => button, querySelectorAll: () => [], addEventListener: on };
+  const localStorage = { getItem: (k) => store.get(k) ?? null };
+  runInNewContext(script, { document, localStorage, window: { addEventListener: on }, addEventListener: on });
+  assert.equal(button.dataset.mode, 'system');
+
+  store.set('theme', 'dark');
+  handlers.pageshow({ persisted: true });
+  assert.deepEqual([root.dataset.theme, button.dataset.mode], ['dark', 'dark']);
+  store.delete('theme');
+  handlers.prerenderingchange();
+  assert.deepEqual([root.dataset.theme, button.dataset.mode], [undefined, 'system']);
+});
+
+test('blocks that fade in on scroll are hidden on screens only, never in print', () => {
+  for (const page of pages) {
+    const before = readFileSync(page, 'utf8').split(/\.js \.reveal\s*\{/)[0];
+    assert.match(before.slice(before.lastIndexOf('@media')), /^@media screen and /, page.slice(dist.length + 1));
+  }
+});
+
+test('on a phone, the first column of a table may wrap, so the next one stays in view', () => {
+  const css = readFileSync(join(root, 'src', 'styles', 'global.css'), 'utf8');
+  const phone = css.match(/@media \(max-width: 560px\) \{([\s\S]*?)\n\}/)[1];
+  assert.match(phone, /\.prose td:first-child \{ white-space: normal; \}/);
+  // A long name in code has no spaces, so it needs marks where it may break.
+  for (const page of pages) {
+    for (const [, name] of readFileSync(page, 'utf8').matchAll(/<tr>\s*<td[^>]*><code>(.*?)<\/code>/g)) {
+      for (const part of name.split('<wbr>')) assert.ok(part.length <= 12, `${page.slice(dist.length + 1)}: ${name}`);
+    }
   }
 });
